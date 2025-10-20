@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartTap — NFC Security Log</title>
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="Chart.js"></script>
+</head>
+<body>
+  <div class="app">
+    <div class="theme-toggle" id="themeToggle">
+  <i class="fa-solid fa-sun"></i>
+  <span>Light</span>
+</div>
+    <header>
+      <h1>SmartTap — NFC Security Log</h1>
+      <div class="top-controls">
+        <div class="small" id="currentRoleLabel">Role: <strong>Security</strong></div>
+        <select id="roleSwitch" class="small" title="Switch role">
+          <option value="security">Security</option>
+          <option value="teacher">Teacher</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button id="openLogin">Login</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar card">
+        <ul class="menu" id="menu">
+          <li data-page="entry" class="active">Security Entry</li>
+          <li data-page="students">Students</li>
+          <li data-page="devices">Devices</li>
+          <li data-page="logs">Logs</li>
+          <li data-page="users" data-admin-only="true" style="display:none">User Management</li>
+        </ul>
+        <div style="margin-top:12px" class="small">Prototype notes</div>
+        <div class="muted small" style="margin-top:6px">
+          
+        </div>
+      </aside>
+
+      <main id="main" class="card">
+     <!-- DASHBOARD OVERVIEW -->
+<div class="dashboard">
+  <div class="card accent">
+    <h3>Total Students</h3>
+    <div class="stat-value">1,245</div>
+    <div class="stat-label">Registered in system</div>
+  </div>
+  <div class="card success">
+    <h3>Active Entries</h3>
+    <div class="stat-value">78</div>
+    <div class="stat-label">Currently inside campus</div>
+  </div>
+  <div class="card warning">
+    <h3>Pending Devices</h3>
+    <div class="stat-value">12</div>
+    <div class="stat-label">Awaiting approval</div>
+  </div>
+  <div class="card danger">
+    <h3>Flagged Logs</h3>
+    <div class="stat-value">5</div>
+    <div class="stat-label">Security alerts today</div>
+  </div>
+</div>
+
+<!-- CHARTS SECTION -->
+<div class="card">
+  <h3>Entry & Exit Overview</h3>
+  <canvas id="entryChart" height="130"></canvas>
+</div>
+
+<div class="card">
+  <h3>Device Registration Trends</h3>
+  <canvas id="deviceChart" height="130"></canvas>
+</div>
+
+
+  <!-- Login modal -->
+  <div id="loginOverlay" class="overlay" style="display:none">
+    <div class="login-box">
+      <h3>Sign in</h3>
+      <div class="small muted">Use any username/password for demo (or 'admin' to simulate admin)</div>
+      <input id="loginUser" type="text" placeholder="Username" />
+      <input id="loginPass" type="password" placeholder="Password" />
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="loginBtn">Sign in</button>
+        <button class="btn-ghost" id="closeLogin">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+  <script>
+const toggle = document.getElementById('themeToggle');
+const icon = toggle.querySelector('i');
+const label = toggle.querySelector('span');
+
+toggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  
+  const isDark = document.body.classList.contains('dark');
+  icon.className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+  label.textContent = isDark ? 'Dark' : 'Light';
+  
+  // Save preference
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+// Load saved theme
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark');
+  icon.className = 'fa-solid fa-moon';
+  label.textContent = 'Dark';
+}
+
+// ------------------- Chart.js Setup -------------------
+const entryCtx = document.getElementById('entryChart').getContext('2d');
+const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+
+// Entry & Exit Line Chart
+const entryChart = new Chart(entryCtx, {
+  type: 'line',
+  data: {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    datasets: [
+      {
+        label: 'Entries',
+        data: [40, 55, 60, 75, 70, 80, 95],
+        borderColor: '#0f62fe',
+        backgroundColor: 'rgba(15,98,254,0.1)',
+        tension: 0.4,
+        fill: true
+      },
+      {
+        label: 'Exits',
+        data: [30, 50, 45, 60, 65, 75, 85],
+        borderColor: '#b91c1c',
+        backgroundColor: 'rgba(185,28,28,0.1)',
+        tension: 0.4,
+        fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(200,200,200,0.2)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Device Registration Bar Chart
+const deviceChart = new Chart(deviceCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [{
+      label: 'Registered Devices',
+      data: [30, 45, 60, 80, 70, 95],
+      backgroundColor: '#0f62fe'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      y: { beginAtZero: true },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ------------------- Theme Sync with Charts -------------------
+function updateChartTheme() {
+  const isDark = document.body.classList.contains('dark');
+  const textColor = isDark ? '#f1f5f9' : '#0f172a';
+  const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)';
+
+  [entryChart, deviceChart].forEach(chart => {
+    chart.options.scales.x.ticks.color = textColor;
+    chart.options.scales.y.ticks.color = textColor;
+    chart.options.scales.x.grid.color = gridColor;
+    chart.options.scales.y.grid.color = gridColor;
+    chart.options.plugins.legend.labels.color = textColor;
+    chart.update();
+  });
+}
+
+// Update charts when theme changes
+document.getElementById('themeToggle').addEventListener('click', updateChartTheme);
+updateChartTheme();
+</script>
+</body>
+</html>
